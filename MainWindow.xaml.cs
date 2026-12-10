@@ -844,7 +844,11 @@ public partial class MainWindow : Window
     private async Task RestoreAdapterAsync(Adapter adapter)
     {
         if (!adapter.DhcpEnabled && adapter.HasAddress)
+        {
             await RunNetshAsync($"interface ipv4 set address name=\"{adapter.Name}\" static {adapter.Address} {PrefixToMask(adapter.Prefix)} {(string.IsNullOrWhiteSpace(adapter.Gateway) ? "none" : adapter.Gateway)}");
+            if (!string.IsNullOrWhiteSpace(adapter.Dns))
+                await RunNetshAsync($"interface ipv4 set dnsservers name=\"{adapter.Name}\" static {adapter.Dns} primary");
+        }
         else
             await RunNetshAsync($"interface ipv4 set address name=\"{adapter.Name}\" source=dhcp", $"interface ipv4 set dnsservers name=\"{adapter.Name}\" source=dhcp");
     }
@@ -1097,7 +1101,7 @@ public partial class MainWindow : Window
     [DllImport("ntdll.dll")] private static extern int NtResumeProcess(IntPtr processHandle);
 }
 
-public sealed record Adapter(string Id, string Name, string Address, int Prefix, string Gateway, bool DhcpEnabled)
+public sealed record Adapter(string Id, string Name, string Address, int Prefix, string Gateway, bool DhcpEnabled, string Dns = "")
 {
     public string Display => HasAddress ? $"{Name}    {Address}/{Prefix}" : $"{Name}    未配置 IPv4";
     public bool HasAddress => IPAddress.TryParse(Address, out var ip) && !ip.Equals(IPAddress.Any) && Prefix > 0;
@@ -1107,12 +1111,13 @@ public sealed record Adapter(string Id, string Name, string Address, int Prefix,
         var config = nic.GetIPProperties();
         var v4 = config.UnicastAddresses.FirstOrDefault(x => x.Address.AddressFamily == AddressFamily.InterNetwork);
         var gateway = config.GatewayAddresses.FirstOrDefault(x => x.Address.AddressFamily == AddressFamily.InterNetwork)?.Address.ToString() ?? "";
+        var dns = config.DnsAddresses.FirstOrDefault(x => x.AddressFamily == AddressFamily.InterNetwork)?.ToString() ?? "";
         var dhcp = true;
         try { dhcp = config.GetIPv4Properties()?.IsDhcpEnabled ?? true; }
         catch (NetworkInformationException) { /* miniport / filter bindings lack IPv4 props */ }
-        if (v4 is null) return new Adapter(nic.Id, nic.Name, "0.0.0.0", 0, gateway, dhcp);
+        if (v4 is null) return new Adapter(nic.Id, nic.Name, "0.0.0.0", 0, gateway, dhcp, dns);
         var prefix = PrefixFromMask(v4.IPv4Mask);
-        return new Adapter(nic.Id, nic.Name, v4.Address.ToString(), prefix, gateway, dhcp);
+        return new Adapter(nic.Id, nic.Name, v4.Address.ToString(), prefix, gateway, dhcp, dns);
     }
 
     private static int PrefixFromMask(IPAddress? mask)
