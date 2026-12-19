@@ -1,0 +1,4 @@
+*.sh text eol=lf
+*.rt text eol=lf
+*.py text eol=lf
+*.bazel text eol=lf

@@ -16,6 +16,7 @@
     <Version>0.11.0</Version>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="tests/**/*.cs;experiments/**/*.cs" />
     <ApplicationDefinition Remove="App.xaml" />
     <Page Include="App.xaml" />
     <Resource Include="app.ico" />

@@ -1,0 +1,124 @@
+#![dialect(Rust)]
+
+use crate::index::{Link, Row};
+use std::collections::HashMap;
+
+pub const LIMIT: usize = 400;
+
+pub struct Node {
+    pub row: usize,
+    pub parent: Option<usize>,
+    pub note: &'static str,
+    pub x: usize,
+    pub y: usize,
+    children: Vec<usize>,
+}
+
+pub struct Group {
+    pub first: usize,
+    pub top: usize,
+    pub height: usize,
+    pub count: usize,
+}
+
+pub struct Diagram {
+    pub nodes: Vec<Node>,
+    pub groups: Vec<Group>,
+    pub width: usize,
+    pub height: usize,
+}
+
+// Groups and their members keep first appearance order, even for interleaved inputs.
+fn grouped(rows: &[Row<'_>], ids: &[usize], nodes: &[Node], by_subnet: bool) -> Vec<Vec<usize>> {
+    let mut groups: Vec<Vec<usize>> = Vec::new();
+    let mut lookup = HashMap::new();
+    for &i in ids {
+        let row = &rows[nodes[i].row];
+        let key = if by_subnet { row.subnet } else { row.area };
+        let group = *lookup.entry(key).or_insert(groups.len());
+        if group == groups.len() { groups.push(Vec::new()); }
+        groups[group].push(i);
+    }
+    groups
+}
+
+fn place(nodes: &mut [Node], root: usize, y: &mut usize) {
+    // Visit children before centering the parent. No recursive stack on a long chain.
+    let mut stack = vec![(root, 40usize, false)];
+    while let Some((id, x, leaving)) = stack.pop() {
+        let count = nodes[id].children.len();
+        if leaving {
+            let first = nodes[id].children[0];
+            let last = nodes[id].children[count - 1];
+            let center = (nodes[first].y + nodes[last].y) / 2;
+            nodes[id].y = center;
+        } else {
+            nodes[id].x = x;
+            if count == 0 {
+                nodes[id].y = *y;
+                *y += 112;
+            } else {
+                stack.push((id, x, true));
+                for offset in 0..count {
+                    stack.push((nodes[id].children[count - 1 - offset], x + 272, false));
+                }
+            }
+        }
+    }
+}
+
+pub fn layout(rows: &[Row<'_>], links: &[Link], visible: &[usize]) -> Diagram {
+    assert!(visible.len() <= LIMIT);
+    let mut positions = HashMap::new();
+    let mut nodes = Vec::with_capacity(visible.len());
+    let mut ids = Vec::new();
+    for &row in visible {
+        positions.insert(row, nodes.len());
+        ids.push(nodes.len());
+        nodes.push(Node {
+            row, parent: None, note: links[row].issue, x: 0, y: 0, children: Vec::new(),
+        });
+    }
+    for i in 0..nodes.len() {
+        if let Some(parent) = links[nodes[i].row].parent {
+            if let Some(&p) = positions.get(&parent) {
+                nodes[i].parent = Some(parent);
+                nodes[p].children.push(i);
+            } else {
+                nodes[i].note = "上联已筛除";
+            }
+        }
+    }
+    let mut groups = Vec::new();
+    let mut y = 80;
+    for area in grouped(rows, &ids, &nodes, false) {
+        let top = y;
+        y += 48;
+        let mut singles = Vec::new();
+        for &id in &area {
+            if nodes[id].parent.is_some() { continue; }
+            if nodes[id].children.is_empty() {
+                singles.push(id);
+            } else {
+                place(&mut nodes, id, &mut y);
+            }
+        }
+        for subnet in grouped(rows, &singles, &nodes, true) {
+            let mut col = 0;
+            for id in subnet {
+                nodes[id].x = 40 + col * 272;
+                nodes[id].y = y;
+                col += 1;
+                if col == 3 { col = 0; y += 112; }
+            }
+            if col != 0 { y += 112; }
+        }
+        groups.push(Group { first: nodes[area[0]].row, top, height: y - top, count: area.len() });
+        y += 16;
+    }
+    let mut width = 840;
+    for node in &nodes {
+        if node.x + 256 > width { width = node.x + 256; }
+    }
+    Diagram { nodes, groups, width, height: y + 8 }
+}

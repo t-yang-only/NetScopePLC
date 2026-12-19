@@ -1,0 +1,100 @@
+#![dialect(Rust)]
+
+// Every reference is a row number in the complete, ordered snapshot.
+use std::collections::HashMap;
+
+pub struct Row<'a> {
+    pub area: &'a str,
+    pub address: &'a str,
+    pub upstream: &'a str,
+    pub subnet: &'a str,
+}
+
+#[derive(Clone, Copy)]
+pub struct Link {
+    pub parent: Option<usize>,
+    pub issue: &'static str,
+}
+
+pub fn ipv4(s: &str) -> bool {
+    let mut octets = 0;
+    let mut digits = 0;
+    let mut value = 0u32;
+    for c in s.bytes() {
+        if c == b'.' {
+            if digits == 0 || octets == 3 { return false; }
+            octets += 1;
+            digits = 0;
+            value = 0;
+        } else {
+            if c < b'0' || c > b'9' || digits == 3 || (digits != 0 && value == 0) {
+                return false;
+            }
+            value = value * 10 + (c - b'0') as u32;
+            if value > 255 { return false; }
+            digits += 1;
+        }
+    }
+    octets == 3 && digits != 0
+}
+
+pub fn resolve(rows: &[Row<'_>]) -> Vec<Link> {
+    let count = rows.len();
+    // count cannot be a row index. Keep it as a permanent ambiguity marker.
+    let mut keys = HashMap::with_capacity(count);
+    for i in 0..count {
+        let key = (rows[i].area, rows[i].address);
+        if keys.insert(key, i).is_some() {
+            keys.insert(key, count);
+        }
+    }
+    let mut links = Vec::with_capacity(count);
+    for row in rows {
+        let mut parent = None;
+        let issue = if keys.get(&(row.area, row.address)) == Some(&count) {
+            "同区地址重复"
+        } else if row.upstream.is_empty() {
+            ""
+        } else if !ipv4(row.upstream) {
+            "上联 IP 无效"
+        } else if row.upstream == row.address {
+            "上联指向自身"
+        } else {
+            match keys.get(&(row.area, row.upstream)) {
+                None => "同区无此上联",
+                Some(&id) if id == count => "上联地址重复",
+                Some(&id) => {
+                    parent = Some(id);
+                    ""
+                }
+            }
+        };
+        links.push(Link { parent, issue });
+    }
+    // A path is active (1) only until this iteration finishes. Remove exactly
+    // the cycle, preserving edges from any non-cyclic branch into the cycle.
+    let mut state = vec![0u8; count];
+    let mut path = Vec::new();
+    for i in 0..count {
+        if state[i] != 0 { continue; }
+        let mut cursor = Some(i);
+        while let Some(id) = cursor {
+            if state[id] != 0 { break; }
+            state[id] = 1;
+            path.push(id);
+            cursor = links[id].parent;
+        }
+        let mut cycle = match cursor {
+            Some(id) => state[id] == 1,
+            None => false,
+        };
+        while let Some(id) = path.pop() {
+            state[id] = 2;
+            if cycle {
+                links[id] = Link { parent: None, issue: "上联成环" };
+                if cursor == Some(id) { cycle = false; }
+            }
+        }
+    }
+    links
+}

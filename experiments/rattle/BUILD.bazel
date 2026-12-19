@@ -1,0 +1,7 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "topology",
+    deps = ["@rattle//library/std"],
+    o3 = True,
+)

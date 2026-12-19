@@ -111,6 +111,10 @@ build.bat run    :: 构建后以管理员启动
 `tools\make-ico.ps1` 在构建时从 `app-icon.png` 生成圆角 `app.ico`。
 `tools\make-oui.ps1` 从 IEEE 注册表重新生成 `data\oui.tsv`（产物已入库，日常构建不需要跑）。
 
+## Rattle 离线拓扑实验
+
+[离线对照报告](docs/rattle-benchmark.html)提供分规模耗时和拓扑示例，下载后可直接在浏览器中打开。[实验源码、测试口径和原始数据](experiments/rattle/README.md)独立于 Windows 发布包。实验只测台账上联索引与布局，不涉及现场扫描。
+
 ## 更新记录
 
 ### 0.11
