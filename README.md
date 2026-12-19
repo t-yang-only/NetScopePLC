@@ -1,35 +1,39 @@
 <p align="center">
-  <img src="docs/social-preview.png" width="100%" alt="NetScope PLC — 工业设备网络发现与地址配置">
+  <a href="https://github.com/t-yang-only/NetScopePLC/releases/tag/topology-v0.14.0"><img src="docs/social-preview.png" width="100%" alt="NetScope PLC 拓扑台账版 v0.14.0，Windows x64。导入多条产线的设备清单，按上联关系自动绘图，导出完整 PNG。"></a>
 </p>
 
 <p align="center">
-  <strong>工业设备网络发现与地址配置</strong><br>
-  Windows 本机工具：WPF 图形界面 + C 语言 ICMP/ARP 扫描核心，快速发现现场 PLC / HMI / 工控设备并一键改址。
+  <a href="https://github.com/t-yang-only/NetScopePLC/releases/download/topology-v0.14.0/NetScopePLC-Topology-v0.14.0-win-x64.zip"><strong>下载拓扑台账版 · Windows x64 ZIP</strong></a>　·　
+  <a href="https://github.com/t-yang-only/NetScopePLC/releases/download/topology-v0.14.0/NetScopePLC-Topology.exe">仅下载 EXE</a>　·　
+  <a href="https://github.com/t-yang-only/NetScopePLC/releases/tag/topology-v0.14.0">发布说明与校验值</a>
 </p>
 
-<p align="center">
-  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows-0078D4?logo=windows&logoColor=white">
-  <img alt=".NET" src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white">
-  <img alt="UI" src="https://img.shields.io/badge/UI-WPF-188657">
-  <img alt="Native" src="https://img.shields.io/badge/scan_core-C%20%2B%20WinSock-555555">
-  <img alt="Release" src="https://img.shields.io/github/v/release/t-yang-only/NetScopePLC?label=release">
-  <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
-</p>
+## 从设备清单生成拓扑图
 
-<p align="center">
-  <a href="https://github.com/t-yang-only/NetScopePLC/releases/latest"><strong>下载最新版</strong></a> ·
-  <a href="CONTRIBUTING.md">贡献指南</a> ·
-  <a href="SECURITY.md">安全策略</a> ·
-  <a href="LICENSE">MIT License</a>
-</p>
+**拓扑台账版 v0.14.0** 是独立的 Windows 工具。解压后双击 `NetScopePLC-Topology.exe`，无需管理员权限，无需另装 .NET。台账在本机处理，状态和连接关系以导入的记录为准。程序不修改网卡配置。
+
+1. **先看示例。** 点击「查看拓扑示例」，查看两条产线的 8 台设备与 6 条上联。单击设备卡片即可定位到台账记录。
+2. **填入清单。** 点击「保存示例模板」或下载[示例 CSV](docs/inventory-example.csv)。区域和 IP 必填。知道直接上级设备时填写上联 IP，未知留空。同一 IP 在不同区域可以分别使用。
+3. **核对并导出。** 可多选 UTF-8 CSV / TSV。重复地址、自连、环路或上联找不到时会标注原因。用区域、网段和关键字筛选至 400 条以内，点击「网络拓扑」和「导出 PNG」。
+
+<details>
+<summary>查看从示例清单导出的完整拓扑图</summary>
+
+![两条产线的八条设备记录与六条上联](docs/topology-example.png)
+
+</details>
+
+完整包内含[离线使用说明](docs/topology.html)、清单模板、拓扑示例和 [Rattle 实验报告](docs/rattle-benchmark.html)。Windows 工具使用 C# 绘图，Rattle 仅用于独立实验。详见[构建与验证方法](topology/README.md)。
 
 ---
 
-## 下载与运行
+## 主程序 v0.11.0 与本地开发
+
+以下内容仅适用于主程序。拓扑台账版可以单独运行，安装和使用方法见上文。
 
 | 方式 | 说明 |
 |------|------|
-| **发布包（推荐）** | 在 [Releases](https://github.com/t-yang-only/NetScopePLC/releases/latest) 下载 `NetScopePLC.exe`，**以管理员身份运行** |
+| **主程序发布包** | 在 [Releases](https://github.com/t-yang-only/NetScopePLC/releases/tag/v0.11.0) 下载 `NetScopePLC.exe`，**以管理员身份运行** |
 | **本地构建** | 克隆仓库后执行 `build.bat`，产物在 `publish\NetScopePLC.exe` |
 | **开发调试** | `dev-run.bat`（Debug 构建 + 管理员启动） |
 
@@ -116,6 +120,11 @@ build.bat run    :: 构建后以管理员启动
 [离线对照报告](docs/rattle-benchmark.html)提供分规模耗时和拓扑示例，下载后可直接在浏览器中打开。[实验源码、测试口径和原始数据](experiments/rattle/README.md)独立于 Windows 发布包。实验只测台账上联索引与布局，不涉及现场扫描。
 
 ## 更新记录
+
+### 拓扑台账版 v0.14.0
+
+- 独立的 Windows x64 工具，支持按上联 IP 自动绘图、异常提示、卡片定位和 PNG 导出。
+- 附两条产线的虚构台账、离线使用说明和 Rattle 实验报告。
 
 ### 0.11
 
