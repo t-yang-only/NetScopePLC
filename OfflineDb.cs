@@ -46,6 +46,29 @@ internal static class OfflineDb
 
     public static string? LabelForHost(string? host) => Match("host", host);
 
+    // 台账有时提供完整域名。只看首个标签中的完整标记，允许数字编号和分隔符。
+    public static string? InventoryHostLabel(string host)
+    {
+        var dot = host.IndexOf('.');
+        var name = host.AsSpan(0, dot >= 0 ? dot : host.Length);
+        if (name.Length is 0 or > 63) return null;
+        foreach (var rule in Rules.Value)
+        {
+            if (rule.Kind != "host" || rule.Key == "ipc-") continue;
+            var key = rule.Key.AsSpan().Trim('-');
+            if (key.IsEmpty) continue;
+            for (int start = 0; start + key.Length <= name.Length; start++)
+            {
+                if (start > 0 && name[start - 1] is not ('-' or '_')) continue;
+                if (!name[start..].StartsWith(key, StringComparison.OrdinalIgnoreCase)) continue;
+                var end = start + key.Length;
+                while (end < name.Length && char.IsAsciiDigit(name[end])) end++;
+                if (end == name.Length || name[end] is '-' or '_') return rule.Label;
+            }
+        }
+        return null;
+    }
+
     /// <summary>
     /// 首字节的本地管理位（bit 1）为 1 = 随机/隐私 MAC（iOS 14+ / Android 10+ 默认），
     /// 这类地址不在任何 OUI 注册表里，厂商查询对它结构性无效。

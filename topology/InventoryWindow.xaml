@@ -1,0 +1,120 @@
+<Window x:Class="NetScopePLC.InventoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="设备台账与拓扑 · NetScope PLC" Width="1240" Height="758" MinWidth="960" MinHeight="510"
+        FontFamily="{StaticResource AppFont}" Background="{StaticResource Canvas}"
+        WindowStartupLocation="CenterOwner" UseLayoutRounding="True">
+  <Window.Resources>
+    <Style x:Key="RecordCell" TargetType="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+    </Style>
+    <Style x:Key="KindCell" TargetType="TextBlock" BasedOn="{StaticResource RecordCell}">
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+  </Window.Resources>
+  <Border Style="{StaticResource Card}" Margin="16">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="SwitchButton" Content="网络拓扑" Click="Switch_Click" Margin="0,0,8,0" IsEnabled="False"/>
+          <Button Content="保存示例模板" Click="Template_Click" Margin="0,0,8,0"/>
+          <Button x:Name="LoadButton" Content="打开清单…" Style="{StaticResource PrimaryButton}" Click="Load_Click"/>
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource SectionTitle}" Text="设备台账与拓扑"/>
+          <TextBlock Style="{StaticResource SectionHint}" Margin="0,4,0,0" Text="只读快照 · 状态和上联来自清单，重新打开将替换当前记录。"/>
+        </StackPanel>
+      </DockPanel>
+      <DockPanel Grid.Row="1" Margin="0,18,0,12">
+        <ComboBox x:Name="AreaFilter" Width="176" SelectionChanged="Area_Changed" Margin="0,0,10,0"/>
+        <ComboBox x:Name="SubnetFilter" Width="194" SelectionChanged="Area_Changed" Margin="0,0,10,0"/>
+        <TextBlock Text="搜索" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="6,0,10,0"/>
+        <TextBox x:Name="SearchBox" TextChanged="Search_Changed" ToolTip="搜索名称、IP、主机名、MAC、厂商、类型、状态、来源或上联 IP"/>
+      </DockPanel>
+      <DataGrid x:Name="Records" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                HeadersVisibility="Column" BorderThickness="0" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource Line}" RowHeight="54"
+                Background="Transparent" AlternatingRowBackground="#F8FAF9" SelectionMode="Single"
+                ColumnHeaderStyle="{StaticResource DataGridColumnHeaderBase}">
+        <DataGrid.Resources>
+          <Style TargetType="TextBlock" BasedOn="{StaticResource RecordCell}"/>
+        </DataGrid.Resources>
+        <DataGrid.CellStyle>
+          <Style TargetType="DataGridCell" BasedOn="{StaticResource DataGridCellBase}">
+            <Setter Property="Margin" Value="8,0"/>
+          </Style>
+        </DataGrid.CellStyle>
+        <DataGrid.Columns>
+          <DataGridTextColumn ElementStyle="{StaticResource RecordCell}" Header="区域" Binding="{Binding Area}" Width="*" MinWidth="82"/>
+          <DataGridTemplateColumn Header="IPv4 / 网段" Width="148" SortMemberPath="Address">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Address}"/>
+                  <TextBlock Text="{Binding Subnet}" Foreground="{StaticResource Muted}" FontSize="11"/>
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="名称 / 主机名" Width="1.15*" MinWidth="100" SortMemberPath="Name">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}"/>
+                  <TextBlock Text="{Binding HostLabel}" Foreground="{StaticResource Muted}" FontSize="11"/>
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn ElementStyle="{StaticResource KindCell}" Header="类型" Binding="{Binding Kind}" Width="1.25*" MinWidth="114"/>
+          <DataGridTemplateColumn Header="厂商 / MAC" Width="1.6*" MinWidth="138" SortMemberPath="Vendor">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Vendor}"/>
+                  <TextBlock Text="{Binding Mac}" Foreground="{StaticResource Muted}" FontSize="11"/>
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn ElementStyle="{StaticResource RecordCell}" Header="记录状态" Binding="{Binding Status}" Width="*" MinWidth="85"/>
+          <DataGridTextColumn ElementStyle="{StaticResource RecordCell}" Header="上联 IP" Binding="{Binding Upstream}" Width="132"/>
+          <DataGridTextColumn ElementStyle="{StaticResource RecordCell}" Header="记录时间" Binding="{Binding RecordedAt}" Width="158"/>
+          <DataGridTextColumn ElementStyle="{StaticResource RecordCell}" Header="来源" Binding="{Binding Source}" Width="*" MinWidth="100"/>
+        </DataGrid.Columns>
+      </DataGrid>
+      <Grid Grid.Row="2" x:Name="MapPanel" Visibility="Collapsed" Background="#F1F6F6">
+        <ScrollViewer x:Name="Viewport" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+          <Image x:Name="DiagramImage" HorizontalAlignment="Center" VerticalAlignment="Top" Stretch="Fill"
+                 ToolTip="单击设备卡片可在台账中查看原始记录" MouseLeftButtonUp="Diagram_Click"/>
+        </ScrollViewer>
+        <TextBlock x:Name="TooLarge" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center"
+                   Foreground="{StaticResource Muted}" FontSize="14"/>
+      </Grid>
+      <StackPanel x:Name="NoRecords" Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <TextBlock x:Name="NoRecordsTitle" Text="打开各区域的设备清单" Style="{StaticResource SectionTitle}" TextAlignment="Center"/>
+        <TextBlock x:Name="NoRecordsHint" Style="{StaticResource SectionHint}" Margin="0,8,0,0" TextAlignment="Center"
+                   Text="可多选 CSV 或 TSV 文件，至少包含“区域”和“IP”两列。&#10;填入“上联IP”即可自动绘制同一区域内的连接。"/>
+        <Button x:Name="ExampleButton" Click="Example_Click" Style="{StaticResource SidebarButton}" Content="查看拓扑示例"
+                HorizontalAlignment="Center" Padding="16,6" Margin="0,16,0,0"/>
+      </StackPanel>
+      <DockPanel Grid.Row="3" Margin="0,12,0,0">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" x:Name="MapActions" Visibility="Collapsed">
+          <TextBlock Text="缩放" Style="{StaticResource SectionHint}" VerticalAlignment="Center"/>
+          <Slider x:Name="Zoom" Width="122" Minimum="0.35" Maximum="1.8" Value="1" Margin="8,0" VerticalAlignment="Center"
+                  ValueChanged="Zoom_Changed"/>
+          <Button Content="适合宽度" Click="Fit_Click" Style="{StaticResource SidebarButton}" Margin="4,0,8,0"/>
+          <Button x:Name="ExportButton" Content="导出 PNG" Click="Export_Click" Style="{StaticResource SidebarPrimaryButton}" Padding="16,5"/>
+        </StackPanel>
+        <TextBlock x:Name="Summary" Style="{StaticResource SectionHint}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+      </DockPanel>
+    </Grid>
+  </Border>
+</Window>

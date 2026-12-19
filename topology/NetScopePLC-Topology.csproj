@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>NetScopePLC</RootNamespace>
+    <StartupObject>NetScopePLC.TopologyProgram</StartupObject>
+    <ApplicationManifest>../app.manifest</ApplicationManifest>
+    <ApplicationIcon>../app.ico</ApplicationIcon>
+    <Version>0.14.0</Version>
+    <Product>NetScope PLC · 设备台账与拓扑</Product>
+    <Description>离线台账查看与拓扑绘制</Description>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="../App.xaml" Link="App.xaml" />
+    <Compile Include="../App.xaml.cs;../OfflineDb.cs" />
+    <EmbeddedResource Include="../docs/inventory-example.csv" LogicalName="inventory-example.csv" />
+    <EmbeddedResource Include="../data/oui.tsv" LogicalName="oui.tsv" />
+    <EmbeddedResource Include="../data/identify.tsv" LogicalName="identify.tsv" />
+  </ItemGroup>
+</Project>
