@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetScope PLC · Rattle 离线拓扑性能对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#17334a;background:#f1f5f6;font:15px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif}
+header,main{max-width:940px;margin:auto}
+header{margin-top:28px;padding:36px 42px 32px;border-radius:18px;color:#f3faf9;background:#12344a}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:#8cd7cd;font-weight:600}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,4vw,36px);line-height:1.4;margin:10px 0}
+header p{color:#d7e7f0}
+.highlights{display:grid;grid-template-columns:repeat(3,1fr);margin-top:28px;padding-top:22px;border-top:1px solid #416074}
+.highlights div{font-size:14px;color:#dbe6ec}
+.highlights div+div{border-left:1px solid #416074;padding-left:12%}
+small{font-size:14px}strong{display:block;font-weight:600;font-size:clamp(23px,4vw,35px);color:#8ce1d4;line-height:1.36}
+section{margin-top:18px;background:white;border-radius:18px;padding:30px 40px;border:1px solid #dde7e8}
+h2{font-size:21px}
+section p,footer{color:#506677;margin:8px 0 16px}
+input{position:absolute;opacity:0}
+label{display:inline-block;border:1px solid #d6e1e1;border-radius:8px;padding:5px 15px;margin-right:6px;background:white;font-size:14px;cursor:pointer}
+input:checked+label{color:white;background:#077666;border-color:#077666}
+input:focus-visible+label{outline:3px solid #e4ad31}
+.scroll{overflow-x:auto;margin-top:18px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+th,td{padding:11px 14px;border-bottom:1px solid #e5eded}
+th{font-size:13px;color:#4b6578;background:#f2f7f8}
+th:first-child,td:first-child{text-align:left}
+.fast{color:#03685a;font-weight:600}
+td span{display:block;padding:2px 8px;background:linear-gradient(to right,#ddf5ee var(--w),transparent var(--w))}
+.note,footer{font-size:13px;margin:16px 0 0}
+footer{padding:0 12px 28px}
+svg{width:100%;fill:#17334a;display:none}
+#all:checked~#map-all,#one:checked~#map-one,#cams:checked~#map-cams{display:block}
+#median:checked~.p95,#p95:checked~.median{display:none}
+@media(max-width:960px){body{padding:0 12px}header{margin-top:12px}section,header{padding:22px 18px}th,td{padding:9px}label{padding:4px 10px}}
+@media(max-width:540px){.highlights div,small{font-size:11px}.highlights div+div{padding-left:8%}body{font-size:14px}}
+@media print{section,header{break-inside:avoid}body{background:white}*{print-color-adjust:exact}}
+</style>
+<header><div class="eyebrow">NETSCOPE PLC &nbsp; / &nbsp; 0.14.0 &nbsp; + &nbsp; RATTLE</div>
+<h1>离线拓扑计算性能对照</h1>
+<p>大台账可以从复用进程中受益。只绘制 400 条记录时，留在 Windows 进程内更快。</p>
+<div class="highlights"><div><small>400 条记录</small><strong>2.07×</strong>原版更快</div><div><small>10,000 条记录</small><strong>3.07×</strong>复用 Rattle 更快</div><div><small>100,000 条记录</small><strong>6.18×</strong>复用 Rattle 更快</div></div></header>
+<main>
+<section><h2>Windows 实际调用开销</h2>
+<p>原版直接计算。实验版通过 WSL 发送已编码的台账并读回布局，启动开销取决于进程是否复用。下表单位为毫秒，越小越快。</p>
+<input id="median" type="radio" name="stat" checked><label for="median">中位数</label><input id="p95" type="radio" name="stat"><label for="p95">P95</label>
+<div class="scroll median"><table><thead><tr><th>台账规模</th><th>Windows 原版</th><th>每次启动 WSL 进程</th><th>复用 WSL 进程</th></tr></thead>
+<tbody><tr><td>400 条</td><td class="fast">0.229</td><td>171.302</td><td>0.475</td></tr>
+<tr><td>10,000 条</td><td>5.656</td><td>182.987</td><td class="fast">1.843</td></tr>
+<tr><td>100,000 条</td><td>120.324</td><td>163.645</td><td class="fast">19.482</td></tr></tbody></table></div><div class="scroll p95"><table><thead><tr><th>台账规模</th><th>Windows 原版</th><th>每次启动 WSL 进程</th><th>复用 WSL 进程</th></tr></thead>
+<tbody><tr><td>400 条</td><td class="fast">0.275</td><td>232.709</td><td>1.225</td></tr>
+<tr><td>10,000 条</td><td>23.993</td><td>203.433</td><td class="fast">2.513</td></tr>
+<tr><td>100,000 条</td><td>175.510</td><td>174.832</td><td class="fast">28.380</td></tr></tbody></table></div>
+<p class="note">每档原版 31 次计时，WSL 每种方式 11 次。P95 使用最近秩，在 11 个样本中取最大值。计时不含生成输入、读取原始 CSV 和绘制界面。</p>
+</section>
+<section><h2>同一 Linux 环境下的计算耗时</h2>
+<p>两边都只计算上联索引与布局。超过 400 条的清单会为全表建索引，再布局前 400 条。所有时间均为 124 次计时的中位数。</p>
+<div class="scroll"><table><thead><tr><th>样本</th><th>C#（ms）</th><th>Rattle（ms）</th><th>耗时比</th></tr></thead><tbody>
+<tr><td>示例 · 8 条</td><td>0.00681</td><td>0.000519</td><td class="fast"><span style="--w:77.1%">13.11×</span></td></tr>
+<tr><td>树形 · 400 条</td><td>0.245</td><td>0.02092</td><td class="fast"><span style="--w:68.8%">11.70×</span></td></tr>
+<tr><td>长链 · 400 条</td><td>0.251</td><td>0.02484</td><td class="fast"><span style="--w:59.5%">10.11×</span></td></tr>
+<tr><td>树形 · 1 万条</td><td>5.218</td><td>0.404</td><td class="fast"><span style="--w:76.0%">12.92×</span></td></tr>
+<tr><td>长链 · 1 万条</td><td>7.200</td><td>0.426</td><td class="fast"><span style="--w:99.4%">16.90×</span></td></tr>
+<tr><td>树形 · 10 万条</td><td>106.463</td><td>7.815</td><td class="fast"><span style="--w:80.1%">13.62×</span></td></tr>
+</tbody></table></div>
+<p class="note">耗时比 = 原版中位数 ÷ Rattle 中位数。实现同时改变了数据结构和内存分配方式，结果不能单独归因于编译器，也不代表扫描速度或整机提速。</p></section>
+<section class="diagram"><h2>拓扑输出核对</h2>
+<p>以下三幅图来自 Rattle 实际输出的节点坐标与上联关系。切换到“仅相机”可查看上级设备被隐藏后的效果。</p>
+<input id="all" type="radio" name="preview" checked><label for="all">两条产线</label><input id="one" type="radio" name="preview"><label for="one">一号线</label><input id="cams" type="radio" name="preview"><label for="cams">仅相机</label>
+<svg id="map-all" role="img" aria-label="按示例台账生成的设备拓扑" viewBox="0 52 840 724" xmlns="http://www.w3.org/2000/svg">
+<rect x="16" y="80" width="808" height="384" rx="12" fill="#eef4f4"/>
+<text x="40" y="111" font-size="16" font-weight="700">一号线</text><text x="798" text-anchor="end" y="111" fill="#5d737f" font-size="13">5 台设备</text>
+<rect x="16" y="480" width="808" height="272" rx="12" fill="#eef4f4"/>
+<text x="40" y="511" font-size="16" font-weight="700">二号线</text><text x="798" text-anchor="end" y="511" fill="#5d737f" font-size="13">3 台设备</text>
+<path d="M256 286 h28 V286 h28" stroke="#148876" stroke-width="2" fill="none"/>
+<path d="M528 286 h28 V174 h28" stroke="#148876" stroke-width="2" fill="none"/>
+<path d="M528 286 h28 V286 h28" stroke="#148876" stroke-width="2" fill="none"/>
+<path d="M528 286 h28 V398 h28" stroke="#148876" stroke-width="2" fill="none"/>
+<path d="M256 630 h28 V574 h28" stroke="#148876" stroke-width="2" fill="none"/>
+<path d="M256 630 h28 V686 h28" stroke="#148876" stroke-width="2" fill="none"/>
+<g transform="translate(40 240)">
+<rect width="216" height="92" rx="9" fill="#fff" stroke="#cddcde"/>
+<rect x="14" y="17" width="6" height="15" rx="2" fill="#008174"/>
+<text x="28" y="30" font-weight="700" font-size="16">产线网关</text>
+<text x="14" y="54" font-size="14" font-family="Consolas,monospace">192.0.2.1</text>
+<text x="14" y="77" font-size="12" fill="#506874">192.0.2.0/24</text>
+</g>
+<g transform="translate(312 240)">
+<rect width="216" height="92" rx="9" fill="#fff" stroke="#cddcde"/>
+<rect x="14" y="17" width="6" height="15" rx="2" fill="#008174"/>
+<text x="28" y="30" font-weight="700" font-size="16">装配交换机</text>
+<text x="14" y="54" font-size="14" font-family="Consolas,monospace">192.0.2.2</text>
+<text x="14" y="77" font-size="12" fill="#506874">192.0.2.0/24</text>
+<circle cx="0" cy="46" r="3.5" fill="#148876"/></g>
+<g transform="translate(584 128)">
+<rect width="216" height="92" rx="9" fill="#fff" stroke="#cddcde"/>
+<rect x="14" y="17" width="6" height="15" rx="2" fill="#386990"/>
+<text x="28" y="30" font-weight="700" font-size="16">定位相机</text>
+<text x="14" y="54" font-size="14" font-family="Consolas,monospace">192.0.2.10</text>
+<text x="14" y="77" font-size="12" fill="#506874">192.0.2.0/24</text>
+<circle cx="0" cy="46" r="3.5" fill="#148876"/></g>
+<g transform="translate(584 240)">
+<rect width="216" height="92" rx="9" fill="#fff" stroke="#cddcde"/>
+<rect x="14" y="17" width="6" height="15" rx="2" fill="#386990"/>
+<text x="28" y="30" font-weight="700" font-size="16">装配控制器</text>
+<text x="14" y="54" font-size="14" font-family="Consolas,monospace">192.0.2.11</text>
+<text x="14" y="77" font-size="12" fill="#506874">192.0.2.0/24</text>
+<circle cx="0" cy="46" r="3.5" fill="#148876"/></g>
+<g transform="translate(584 352)">
+<rect width="216" height="92" rx="9" fill="#fff" stroke="#cddcde"/>
+<rect x="14" y="17" width="6" height="15" rx="2" fill="#386990"/>
+<text x="28" y="30" font-weight="700" font-size="16">操作面板</text>
+<text x="14" y="54" font-size="14" font-family="Consolas,monospace">192.0.2.20</text>
+<text x="14" y="77" font-size="12" fill="#506874">192.0.2.0/24</text>
+<circle cx="0" cy="46" r="3.5" fill="#148876"/></g>
+<g transform="translate(40 584)">
+<rect width="216" height="92" rx="9" fill="#fff" stroke="#cddcde"/>
+<rect x="14" y="17" width="6" height="15" rx="2" fill="#008174"/>
+<text x="28" y="30" font-weight="700" font-size="16">检测交换机</text>
+<text x="14" y="54" font-size="14" font-family="Consolas,monospace">192.0.2.1</text>
+<text x="14" y="77" font-size="12" fill="#506874">192.0.2.0/27</text>
+</g>
+<g transform="translate(312 528)">
+<rect width="216" height="92" rx="9" fill="#fff" stroke="#cddcde"/>
+<rect x="14" y="17" width="6" height="15" rx="2" fill="#386990"/>
+<text x="28" y="30" font-weight="700" font-size="16">检测相机</text>
+<text x="14" y="54" font-size="14" font-family="Consolas,monospace">192.0.2.10</text>
+<text x="14" y="77" font-size="12" fill="#506874">192.0.2.0/27</text>
+<circle cx="0" cy="46" r="3.5" fill="#148876"/></g>
+<g transform="translate(312 640)">
+<rect width="216" height="92" rx="9" fill="#fff" stroke="#cddcde"/>
+<rect x="14" y="17" width="6" height="15" rx="2" fill="#386990"/>
+<text x="28" y="30" font-weight="700" font-size="16">数据采集站</text>
+<text x="14" y="54" font-size="14" font-family="Consolas,monospace">198.51.100.18</text>
+<text x="14" y="77" font-size="12" fill="#506874">198.51.100.0/24</text>
+<circle cx="0" cy="46" r="3.5" fill="#148876"/></g>
+</svg>
+<svg id="map-one" role="img" aria-label="按示例台账生成的设备拓扑" viewBox="0 52 840 436" xmlns="http://www.w3.org/2000/svg">
+<rect x="16" y="80" width="808" height="384" rx="12" fill="#eef4f4"/>
+<text x="40" y="111" font-size="16" font-weight="700">一号线</text><text x="798" text-anchor="end" y="111" fill="#5d737f" font-size="13">5 台设备</text>
+<path d="M256 286 h28 V286 h28" stroke="#148876" stroke-width="2" fill="none"/>
+<path d="M528 286 h28 V174 h28" stroke="#148876" stroke-width="2" fill="none"/>
+<path d="M528 286 h28 V286 h28" stroke="#148876" stroke-width="2" fill="none"/>
+<path d="M528 286 h28 V398 h28" stroke="#148876" stroke-width="2" fill="none"/>
+<g transform="translate(40 240)">
+<rect width="216" height="92" rx="9" fill="#fff" stroke="#cddcde"/>
+<rect x="14" y="17" width="6" height="15" rx="2" fill="#008174"/>
+<text x="28" y="30" font-weight="700" font-size="16">产线网关</text>
+<text x="14" y="54" font-size="14" font-family="Consolas,monospace">192.0.2.1</text>
+<text x="14" y="77" font-size="12" fill="#506874">192.0.2.0/24</text>
+</g>
+<g transform="translate(312 240)">
+<rect width="216" height="92" rx="9" fill="#fff" stroke="#cddcde"/>
+<rect x="14" y="17" width="6" height="15" rx="2" fill="#008174"/>
+<text x="28" y="30" font-weight="700" font-size="16">装配交换机</text>
+<text x="14" y="54" font-size="14" font-family="Consolas,monospace">192.0.2.2</text>
+<text x="14" y="77" font-size="12" fill="#506874">192.0.2.0/24</text>
+<circle cx="0" cy="46" r="3.5" fill="#148876"/></g>
+<g transform="translate(584 128)">
+<rect width="216" height="92" rx="9" fill="#fff" stroke="#cddcde"/>
+<rect x="14" y="17" width="6" height="15" rx="2" fill="#386990"/>
+<text x="28" y="30" font-weight="700" font-size="16">定位相机</text>
+<text x="14" y="54" font-size="14" font-family="Consolas,monospace">192.0.2.10</text>
+<text x="14" y="77" font-size="12" fill="#506874">192.0.2.0/24</text>
+<circle cx="0" cy="46" r="3.5" fill="#148876"/></g>
+<g transform="translate(584 240)">
+<rect width="216" height="92" rx="9" fill="#fff" stroke="#cddcde"/>
+<rect x="14" y="17" width="6" height="15" rx="2" fill="#386990"/>
+<text x="28" y="30" font-weight="700" font-size="16">装配控制器</text>
+<text x="14" y="54" font-size="14" font-family="Consolas,monospace">192.0.2.11</text>
+<text x="14" y="77" font-size="12" fill="#506874">192.0.2.0/24</text>
+<circle cx="0" cy="46" r="3.5" fill="#148876"/></g>
+<g transform="translate(584 352)">
+<rect width="216" height="92" rx="9" fill="#fff" stroke="#cddcde"/>
+<rect x="14" y="17" width="6" height="15" rx="2" fill="#386990"/>
+<text x="28" y="30" font-weight="700" font-size="16">操作面板</text>
+<text x="14" y="54" font-size="14" font-family="Consolas,monospace">192.0.2.20</text>
+<text x="14" y="77" font-size="12" fill="#506874">192.0.2.0/24</text>
+<circle cx="0" cy="46" r="3.5" fill="#148876"/></g>
+</svg>
+<svg id="map-cams" role="img" aria-label="按示例台账生成的设备拓扑" viewBox="0 52 840 388" xmlns="http://www.w3.org/2000/svg">
+<rect x="16" y="80" width="808" height="160" rx="12" fill="#eef4f4"/>
+<text x="40" y="111" font-size="16" font-weight="700">一号线</text><text x="798" text-anchor="end" y="111" fill="#5d737f" font-size="13">1 台设备</text>
+<rect x="16" y="256" width="808" height="160" rx="12" fill="#eef4f4"/>
+<text x="40" y="287" font-size="16" font-weight="700">二号线</text><text x="798" text-anchor="end" y="287" fill="#5d737f" font-size="13">1 台设备</text>
+
+<g transform="translate(40 128)">
+<rect width="216" height="92" rx="9" fill="#fff" stroke="#cddcde"/>
+<rect x="14" y="17" width="6" height="15" rx="2" fill="#386990"/>
+<text x="28" y="30" font-weight="700" font-size="16">定位相机</text>
+<text x="14" y="54" font-size="14" font-family="Consolas,monospace">192.0.2.10</text>
+<text x="14" y="77" font-size="12" fill="#506874">上联已筛除 · 192.0.2.2</text>
+</g>
+<g transform="translate(40 304)">
+<rect width="216" height="92" rx="9" fill="#fff" stroke="#cddcde"/>
+<rect x="14" y="17" width="6" height="15" rx="2" fill="#386990"/>
+<text x="28" y="30" font-weight="700" font-size="16">检测相机</text>
+<text x="14" y="54" font-size="14" font-family="Consolas,monospace">192.0.2.10</text>
+<text x="14" y="77" font-size="12" fill="#506874">上联已筛除 · 192.0.2.1</text>
+</g>
+</svg>
+</section>
+<footer><b>实验范围</b>　32 组差异用例及 6 组性能样本的布局输出与原版一致。使用虚构台账，没有接入工业现场。实验采用社区预构建的 Rattle 编译器，启用 -O3 与 --unproved，未进行形式化证明。Windows 应用保持原版。</footer>
+</main>
+</html>

@@ -1,0 +1,82 @@
+#![dialect(Rust)]
+
+mod index;
+mod layout;
+
+use index::{Row, ipv4, resolve};
+use layout::{Diagram, layout, LIMIT};
+use std::io::{Read, Write};
+use std::time::Instant;
+
+fn emit(map: &Diagram) {
+    println!("D\t{}\t{}", map.width, map.height);
+    for group in &map.groups {
+        println!("G\t{}\t{}\t{}\t{}", group.first, group.top, group.height, group.count);
+    }
+    for node in &map.nodes {
+        let parent = match node.parent {
+            Some(id) => id + 1,
+            None => 0,
+        };
+        println!("N\t{}\t{}\t{}\t{}\t{}", node.row, parent, node.x, node.y, node.note);
+    }
+}
+
+fn evaluate(input: &str) {
+    // The same trusted, normalized text snapshot is provided to both engines.
+    let mut lines = input.lines();
+    let runs = lines.next().unwrap().parse::<usize>().unwrap();
+    assert!(runs > 0 && runs <= 1000);
+    let mut rows = Vec::new();
+    let mut visible = Vec::new();
+    for line in lines {
+        let mut fields = line.split('\t');
+        let area = fields.next().unwrap();
+        let address = fields.next().unwrap();
+        let upstream = fields.next().unwrap();
+        let subnet = fields.next().unwrap();
+        let show = fields.next().unwrap();
+        assert!(!area.is_empty() && ipv4(address) && fields.next().is_none());
+        assert!(show == "1" || show == "0");
+        if show == "1" { visible.push(rows.len()); }
+        rows.push(Row { area, address, upstream, subnet });
+    }
+    assert!(visible.len() <= LIMIT);
+    let mut times = Vec::with_capacity(runs);
+    for run in 0..runs {
+        let start = Instant::now();
+        let links = resolve(&rows);
+        let indexed = start.elapsed().as_nanos();
+        let map = layout(&rows, &links, &visible);
+        let total = start.elapsed().as_nanos();
+        times.push((indexed, total));
+        if run + 1 == runs { emit(&map); }
+    }
+    for (indexed, total) in times {
+        println!("T\t{}\t{}", indexed, total);
+    }
+}
+
+fn main() {
+    let mut reader = std::io::stdin();
+    let mut first = String::new();
+    reader.read_line(&mut first).unwrap();
+    if first.trim() != "stream" {
+        reader.read_to_string(&mut first).unwrap();
+        evaluate(&first);
+        return;
+    }
+    // Each request is a decimal byte length and one complete UTF-8 payload.
+    // No inventory survives between requests. EOF closes the worker.
+    loop {
+        let mut size = String::new();
+        if reader.read_line(&mut size).unwrap() == 0 { break; }
+        let len = size.trim().parse::<usize>().unwrap();
+        assert!(len > 0 && len <= 16777216);
+        let mut bytes = vec![0u8; len];
+        reader.read_exact(&mut bytes).unwrap();
+        let payload = String::from_utf8(bytes).unwrap();
+        evaluate(&payload);
+        std::io::stdout().flush().unwrap();
+    }
+}
