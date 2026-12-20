@@ -22,13 +22,17 @@ public partial class InventoryWindow : Window
     public InventoryWindow()
     {
         InitializeComponent();
-        Title = $"NetScope PLC {typeof(InventoryWindow).Assembly.GetName().Version!.ToString(3)}   ·   设备台账与拓扑";
+        Title = $"NetScope PLC {ReleaseUpdates.Current.ToString(3)}   ·   拓扑与本机急救";
+        InitializeUpdates();
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         _redraw.Tick += (_, _) => RenderView();
         Closed += (_, _) => _redraw.Stop();
         if (Environment.GetCommandLineArgs() is [_, "--example"]) ShowExample();
         else SetEntries([]);
     }
+
+    private void Rescue_Click(object sender, RoutedEventArgs e)
+        => new RescueWindow { Owner = this }.ShowDialog();
 
     private async void Load_Click(object sender, RoutedEventArgs e)
     {

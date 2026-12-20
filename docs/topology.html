@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NetScope PLC · 设备台账与拓扑</title>
+<title>NetScope PLC v0.15.0 · 拓扑与本机急救</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f8fa;color:#132c43;font:16px/1.7 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
@@ -47,11 +47,11 @@ footer{padding:24px 0;font-size:14px;color:#4d6774}
 <g fill="none" stroke="white" stroke-width="3"><path d="M24 16V23M12 30V23H36V30"/>
 <circle cx="24" cy="12" r="4"/><circle cx="12" cy="34" r="4"/><circle cx="36" cy="34" r="4"/></g>
 </svg>
-NetScope PLC <span class="version">v0.14.0</span>
+NetScope PLC <span class="version">v0.15.0</span>
 </div>
-<h1>设备台账与拓扑</h1>
-<p>导入多条产线的设备清单，<br>按上联关系自动绘图，导出完整 PNG。</p>
-<div class="badges"><span>Windows x64</span><span>离线使用</span><span>免安装</span></div>
+<h1>拓扑与本机急救</h1>
+<p>导入产线台账，自动绘制网络拓扑。<br>保存网卡设置，断网时按需恢复。</p>
+<div class="badges"><span>Windows x64</span><span>离线绘图</span><span>免安装</span></div>
 </div>
 <div class="picture">
 <svg viewBox="0 0 656 520" role="img" aria-label="一号线台账示意。产线网关连接装配交换机，交换机下接定位相机、装配控制器和操作面板。">
@@ -94,22 +94,29 @@ NetScope PLC <span class="version">v0.14.0</span>
 </div></header>
 <main>
 <div class="download">
-<a class="button" href="https://github.com/t-yang-only/NetScopePLC/releases/download/topology-v0.14.0/NetScopePLC-Topology-v0.14.0-win-x64.zip">下载 Windows x64 完整包</a>
-<a href="https://github.com/t-yang-only/NetScopePLC/releases/download/topology-v0.14.0/NetScopePLC-Topology.exe">仅下载 EXE</a>
+<a class="button" href="https://github.com/t-yang-only/NetScopePLC/releases/download/v0.15.0/NetScopePLC-Topology-v0.15.0-win-x64.zip">下载 Windows x64 完整包</a>
+<a href="https://github.com/t-yang-only/NetScopePLC/releases/download/v0.15.0/NetScopePLC-Topology.exe">仅下载 EXE</a>
 <a href="inventory-example.csv" download>示例 CSV</a>
 <a href="rattle-benchmark.html">Rattle 实验报告</a>
 </div>
-<aside>解压后运行 NetScopePLC-Topology.exe。程序可独立使用，无需安装 .NET 或使用管理员权限。仅处理本地文件，不会更改网卡配置。</aside>
+<aside>解压后运行 NetScopePLC-Topology.exe，无需另装 .NET。台账绘图与本机诊断无需管理员权限。此包独立运行，不包含旧版扫描主程序。</aside>
 <h2>从台账到拓扑图</h2>
 <div class="steps">
 <article><h3>01　打开示例</h3><p>点“查看拓扑示例”，核对两条产线的 8 台设备与 6 条上联。单击卡片即可返回列表查看对应记录。</p></article>
 <article><h3>02　填写上联</h3><p>点“保存示例模板”，填写区域和 IP。知道上级设备时再填上联 IP。每个区域独立匹配，同 IP 的不同产线不会混在一起。</p></article>
 <article><h3>03　筛选并导出</h3><p>一次打开多份 UTF-8 CSV 或 TSV。将可见记录筛选至 400 条以内，核对标记后点“导出 PNG”。图幅过大时可按区域拆分。</p></article>
 </div>
+<h2>本机断网急救</h2>
+<div class="steps">
+<article><h3>网络正常时保存</h3><p>打开“断网急救”，选择本机网卡并保存当前配置。每张网卡保留一个恢复点，记录地址模式、静态地址与网关、DNS 模式及手动服务器顺序。</p></article>
+<article><h3>断网时检查与修复</h3><p>先检查网线与连接状态。以管理员身份运行后，“一键修复”会为所选 DHCP 网卡续租并刷新本机 DNS 缓存。静态地址只刷新缓存。</p></article>
+<article><h3>需要撤销改址时恢复</h3><p>核对网卡和恢复点，点“恢复此配置”并确认。恢复可能中断当前连接。程序复查本机配置，外网是否可用还需另行确认。</p></article>
+</div>
+<details><summary>如何接收 GitHub 更新提醒？</summary><p>点击“检查更新”可手动查询最新正式版。勾选“GitHub 更新提醒”后，程序启动时及每 6 小时检查一次。默认关闭，不上传台账，也不自动下载安装。</p></details>
 <details open><summary>查看程序导出的完整拓扑</summary>
 <img src="topology-example.png" alt="两条产线的台账拓扑示例，包含八条记录和六条上联"></details>
 <details><summary>为什么有的设备没有连线？</summary><p>上联留空时设备单独显示。重复地址、缺失的上级记录、自连和环路会提示核对。出现“上联已筛除”时，请清除筛选。状态来自文件的记录时间，不表示设备当前在线。</p></details>
-<footer>NetScope PLC · 拓扑台账版 v0.14.0　/　<a href="https://github.com/t-yang-only/NetScopePLC/releases/tag/topology-v0.14.0">发布说明及校验值</a>　/　<a href="https://github.com/t-yang-only/NetScopePLC">GitHub</a></footer>
+<footer>NetScope PLC · 拓扑与本机急救版 v0.15.0　/　<a href="https://github.com/t-yang-only/NetScopePLC/releases/tag/v0.15.0">发布说明及校验值</a>　/　<a href="https://github.com/t-yang-only/NetScopePLC">GitHub</a></footer>
 </main>
 </body>
 </html>

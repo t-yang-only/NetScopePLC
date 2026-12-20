@@ -1,0 +1,86 @@
+<Window x:Class="NetScopePLC.RescueWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="断网急救 · NetScope PLC" Width="682" Height="666" MinWidth="590" MinHeight="480"
+        WindowStartupLocation="CenterOwner" Background="{StaticResource Canvas}"
+        FontFamily="{StaticResource AppFont}" UseLayoutRounding="True">
+  <Window.Resources>
+    <Style x:Key="Label" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="Margin" Value="0,6,0,6"/>
+    </Style>
+    <Style x:Key="Value" TargetType="TextBlock" BasedOn="{StaticResource Label}">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+  </Window.Resources>
+  <DockPanel Margin="18">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <Button DockPanel.Dock="Right" Content="重新检查" x:Name="RefreshButton" Click="Refresh_Click"
+              Style="{StaticResource SidebarButton}" Padding="14,5"/>
+      <StackPanel Margin="0,0,12,0">
+        <TextBlock Text="断网急救" Style="{StaticResource SectionTitle}" FontSize="20"/>
+        <TextBlock x:Name="AdapterName" Style="{StaticResource SectionHint}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+    </DockPanel>
+    <ComboBox DockPanel.Dock="Top" Margin="0,0,0,12" x:Name="Adapters" DisplayMemberPath="Name"
+              SelectedValuePath="Id" SelectionChanged="Adapter_Changed" AutomationProperties.Name="本机网卡"/>
+    <Grid DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <TextBlock x:Name="Result" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" MaxHeight="64"
+                 TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+      <Button x:Name="RepairButton" Grid.Column="1" Click="Repair_Click" Style="{StaticResource PrimaryButton}"
+              MinWidth="124" VerticalAlignment="Center" Content="一键修复"/>
+    </Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock x:Name="Finding" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+            <Border Style="{StaticResource SidebarDivider}"/>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="108"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+              </Grid.RowDefinitions>
+              <TextBlock Text="网卡链路" Style="{StaticResource Label}"/>
+              <TextBlock Text="IPv4 地址" Grid.Row="1" Style="{StaticResource Label}"/>
+              <TextBlock Text="默认网关" Grid.Row="2" Style="{StaticResource Label}"/>
+              <TextBlock Text="IPv4 DNS" Grid.Row="3" Style="{StaticResource Label}"/>
+              <TextBlock Grid.Column="1" x:Name="LinkValue" Style="{StaticResource Value}"/>
+              <TextBlock Grid.Column="1" Grid.Row="1" x:Name="AddressValue" Style="{StaticResource Value}"/>
+              <TextBlock Grid.Column="1" Grid.Row="2" x:Name="GatewayValue" Style="{StaticResource Value}"/>
+              <TextBlock Grid.Column="1" Grid.Row="3" x:Name="DnsValue" Style="{StaticResource Value}"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+          <StackPanel>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" x:Name="SaveButton" Click="Save_Click" Style="{StaticResource SidebarButton}"
+                      Content="保存当前配置" ToolTip="将当前网卡设置保存为本机恢复点" Padding="12,5"/>
+              <TextBlock Text="本机恢复点" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock x:Name="PointSummary" Style="{StaticResource Value}" Margin="0,8,0,0"/>
+            <StackPanel x:Name="PointButtons" Orientation="Horizontal" Margin="0,12,0,0">
+              <Button x:Name="RestoreButton" Content="恢复此配置" Click="Restore_Click" Style="{StaticResource SidebarButton}" Padding="12,5"/>
+              <Button Content="移除恢复点" Click="Remove_Click" Style="{StaticResource SidebarButton}" Margin="8,0,0,0" Padding="12,5"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Background="#E6F4F0" CornerRadius="8" Padding="14,12" Margin="0,12,0,0">
+          <TextBlock x:Name="Plan" TextWrapping="Wrap" Foreground="#125B4D" LineHeight="21"/>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

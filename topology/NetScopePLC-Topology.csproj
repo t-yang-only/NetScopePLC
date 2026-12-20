@@ -7,9 +7,9 @@
     <StartupObject>NetScopePLC.TopologyProgram</StartupObject>
     <ApplicationManifest>../app.manifest</ApplicationManifest>
     <ApplicationIcon>../app.ico</ApplicationIcon>
-    <Version>0.14.0</Version>
-    <Product>NetScope PLC · 设备台账与拓扑</Product>
-    <Description>离线台账查看与拓扑绘制</Description>
+    <Version>0.15.0</Version>
+    <Product>NetScope PLC · 拓扑与本机急救</Product>
+    <Description>离线台账、拓扑绘制与本机网络急救</Description>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
@@ -17,8 +17,10 @@
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <DefaultItemExcludes>$(DefaultItemExcludes);checks/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
     <ApplicationDefinition Include="../App.xaml" Link="App.xaml" />
     <Compile Include="../App.xaml.cs;../OfflineDb.cs" />
     <EmbeddedResource Include="../docs/inventory-example.csv" LogicalName="inventory-example.csv" />

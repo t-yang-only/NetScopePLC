@@ -1,31 +1,47 @@
 using System.IO;
-using System.Net;
-using System.Net.Sockets;
+using System.Text;
 using System.Windows;
 using System.Windows.Media;
 
 namespace NetScopePLC;
-
-internal static class IPv4
-{
-    public static bool IsValid(string text) => IPAddress.TryParse(text, out var ip)
-        && ip.AddressFamily == AddressFamily.InterNetwork && ip.ToString() == text;
-}
 
 internal static class TopologyProgram
 {
     [STAThread]
     public static int Main(string[] args)
     {
-        bool test = args is ["--self-test"];
+        bool checkLocal = args is ["--check-local"];
+        bool test = args is ["--self-test"] || checkLocal;
         try
         {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
             var app = new App();
             app.InitializeComponent();
             app.StartupUri = new Uri("InventoryWindow.xaml", UriKind.Relative);
             if (!test) return app.Run();
 
             var window = new InventoryWindow();
+            var rescue = new RescueWindow();
+            if (rescue.RepairButton.IsEnabled || rescue.SaveButton.IsEnabled || rescue.RestoreButton.IsEnabled)
+                return 6;
+            if (checkLocal)
+            {
+                rescue.ReloadAdapters();
+                if (rescue.Adapters.Items.Count == 0) return 8;
+                for (var i = 0; i < rescue.Adapters.Items.Count; i++)
+                {
+                    rescue.Adapters.SelectedIndex = i;
+                    if (rescue.LinkValue.Text == "—") continue;
+                    var id = (Guid)rescue.Adapters.SelectedValue;
+                    var state = WindowsNetwork.Read(id);
+                    if (state.Ready && !state.Multiple)
+                        state.Capture(WindowsNetwork.ReadDnsOverride(id));
+                    rescue.ReloadAdapters();
+                    return rescue.Adapters.SelectedValue is Guid selected && selected == id && rescue.LinkValue.Text != "—" ? 0 : 9;
+                }
+                return 10;
+            }
+            if (!window.CheckUpdateDisplay()) return 7;
             window.ShowExample();
 
             // Verify packaged resources and the real WPF drawing without opening a window.
