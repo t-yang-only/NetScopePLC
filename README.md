@@ -1,20 +1,26 @@
 <p align="center">
-  <a href="https://github.com/t-yang-only/NetScopePLC/releases/tag/topology-v0.14.0"><img src="docs/social-preview.png" width="100%" alt="NetScope PLC 拓扑台账版 v0.14.0，Windows x64。导入多条产线的设备清单，按上联关系自动绘图，导出完整 PNG。"></a>
+  <a href="https://github.com/t-yang-only/NetScopePLC/releases/tag/v0.15.0"><img src="docs/social-preview.png" width="100%" alt="NetScope PLC v0.15.0 拓扑与本机急救版。按台账上联关系绘图，保存和恢复本机 IPv4 及 DNS 配置。"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/t-yang-only/NetScopePLC/releases/download/topology-v0.14.0/NetScopePLC-Topology-v0.14.0-win-x64.zip"><strong>下载拓扑台账版 · Windows x64 ZIP</strong></a>　·　
-  <a href="https://github.com/t-yang-only/NetScopePLC/releases/download/topology-v0.14.0/NetScopePLC-Topology.exe">仅下载 EXE</a>　·　
-  <a href="https://github.com/t-yang-only/NetScopePLC/releases/tag/topology-v0.14.0">发布说明与校验值</a>
+  <a href="https://github.com/t-yang-only/NetScopePLC/releases/download/v0.15.0/NetScopePLC-Topology-v0.15.0-win-x64.zip"><strong>下载 v0.15.0 · Windows x64 ZIP</strong></a>　·
+  <a href="https://github.com/t-yang-only/NetScopePLC/releases/download/v0.15.0/NetScopePLC-Topology.exe">仅下载 EXE</a>　·
+  <a href="https://github.com/t-yang-only/NetScopePLC/releases/tag/v0.15.0">发布说明与校验值</a>
 </p>
 
 ## 从设备清单生成拓扑图
 
-**拓扑台账版 v0.14.0** 是独立的 Windows 工具。解压后双击 `NetScopePLC-Topology.exe`，无需管理员权限，无需另装 .NET。台账在本机处理，状态和连接关系以导入的记录为准。程序不修改网卡配置。
+**v0.15.0 拓扑与本机急救版** 沿用独立的 `NetScopePLC-Topology.exe`，解压即可使用，无需另装 .NET。台账在本机处理，状态和上联关系以导入的记录为准。这个包不包含 v0.11.0 的扫描主程序。
 
 1. **先看示例。** 点击「查看拓扑示例」，查看两条产线的 8 台设备与 6 条上联。单击设备卡片即可定位到台账记录。
 2. **填入清单。** 点击「保存示例模板」或下载[示例 CSV](docs/inventory-example.csv)。区域和 IP 必填。知道直接上级设备时填写上联 IP，未知留空。同一 IP 在不同区域可以分别使用。
 3. **核对并导出。** 可多选 UTF-8 CSV / TSV。重复地址、自连、环路或上联找不到时会标注原因。用区域、网段和关键字筛选至 400 条以内，点击「网络拓扑」和「导出 PNG」。
+
+## 断网急救与更新提醒
+
+- **先保存配置。** 在「断网急救」中选中本机网卡，确认网络正常后点击「保存当前配置」。每张网卡保留一个恢复点，包含地址模式、静态地址和网关（如有）、DNS 模式及手动服务器顺序。
+- **出现故障时。** 以管理员身份运行后，「一键修复」为选中的 DHCP 网卡续租并刷新本机 DNS 缓存，静态网卡只刷新缓存。要撤销改址，请核对恢复点后选择「恢复此配置」。程序复查本机设置，不判断外网是否可用。
+- **接收新版本通知。** 点击「检查更新」，或勾选默认关闭的「GitHub 更新提醒」。开启后在启动时及运行期间每 6 小时检查正式版，点击通知可查看发布说明。
 
 <details>
 <summary>查看从示例清单导出的完整拓扑图</summary>
@@ -29,7 +35,7 @@
 
 ## 主程序 v0.11.0 与本地开发
 
-以下内容仅适用于主程序。拓扑台账版可以单独运行，安装和使用方法见上文。
+以下内容仅适用于旧主程序。v0.15.0 可以单独运行，安装和使用方法见上文。
 
 | 方式 | 说明 |
 |------|------|
@@ -120,6 +126,11 @@ build.bat run    :: 构建后以管理员启动
 [离线对照报告](docs/rattle-benchmark.html)提供分规模耗时和拓扑示例，下载后可直接在浏览器中打开。[实验源码、测试口径和原始数据](experiments/rattle/README.md)独立于 Windows 发布包。实验只测台账上联索引与布局，不涉及现场扫描。
 
 ## 更新记录
+
+### 拓扑与本机急救版 v0.15.0
+
+- 增加本机网卡诊断、手动保存与恢复 IPv4 和多条 DNS、按地址模式修复。
+- 增加 GitHub 正式版检查与可选通知，默认不联网检查。
 
 ### 拓扑台账版 v0.14.0
 

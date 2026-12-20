@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../InventoryTopology.cs;../../tests/TopologyChecks.cs" />
+    <EmbeddedResource Include="../../docs/inventory-example.csv" LogicalName="inventory-example.csv" />
+    <Compile Include="../Inventory.cs;../IPv4.cs;../ReleaseUpdates.cs;../RecoveryStore.cs;../NetworkRescue.cs;../../OfflineDb.cs" />
+    <EmbeddedResource Include="../../data/oui.tsv" LogicalName="oui.tsv" />
+    <EmbeddedResource Include="../../data/identify.tsv" LogicalName="identify.tsv" />
+  </ItemGroup>
+</Project>
